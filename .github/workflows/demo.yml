@@ -1,0 +1,17 @@
+name: Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://patryk011.github.io/WorkbooklyPdf-Frontend/
+    steps:
+      - run: curl --fail --silent --show-error --location --retry 3 --output /dev/null https://patryk011.github.io/WorkbooklyPdf-Frontend/
