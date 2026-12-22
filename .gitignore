@@ -1,0 +1,8 @@
+/*
+!/.gitignore
+!/docker/
+!/docker-compose.yml
+!/README.md
+!/.gitmodules
+!/backend
+!/frontend

@@ -1,0 +1,94 @@
+# docker compose up -d --build  →  http://localhost:3000
+# For work on the backend from an IDE start only: docker compose up -d db db-backup
+name: workbookly
+
+x-db-env: &db-env
+  PGHOST: ${PGHOST:-db}
+  PGUSER: ${DB_USER:-workbookly}
+  PGPASSWORD: ${DB_PASSWORD:-workbookly}
+  PGDATABASE: ${DB_NAME:-workbookly}
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-workbookly}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-workbookly}
+      POSTGRES_DB: ${DB_NAME:-workbookly}
+    ports:
+      - 127.0.0.1:${DB_PORT:-5433}:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db-backup:
+    image: postgres:17
+    restart: unless-stopped
+    environment: *db-env
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ['bash', '/backup.sh']
+    configs:
+      - source: backup
+        target: /backup.sh
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      DB_URL: jdbc:postgresql://${PGHOST:-db}:5432/${DB_NAME:-workbookly}
+      DB_USER: ${DB_USER:-workbookly}
+      DB_PASSWORD: ${DB_PASSWORD:-workbookly}
+      APP_STORAGE_DIR: /data/books
+      APP_BACKUPS_DIR: /data/backups
+      APP_DEMO_BOOK_DIR: /data/demo
+      # Without a value here the "local" profile uses its development defaults.
+      APP_ADMIN_USERNAME:
+      APP_ADMIN_PASSWORD:
+      APP_TOTP_ENCRYPTION_KEY:
+      APP_SIGNED_URL_SECRET:
+      APP_CRON_TOKEN:
+    volumes:
+      - books:/data/books
+      - ./backups:/data/backups:ro
+      - ./frontend/demo/everyday-english:/data/demo:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3 && grep -q "200" <&3']
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${APP_PORT:-3000}:80
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+configs:
+  backup:
+    file: ./docker/backup.sh
+
+volumes:
+  books:
+  pgdata:
