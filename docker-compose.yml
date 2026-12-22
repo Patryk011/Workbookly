@@ -41,9 +41,7 @@ services:
         target: /backup.sh
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: ../docker/backend.Dockerfile
+    build: ./backend
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
@@ -73,9 +71,7 @@ services:
       retries: 40
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: ../docker/frontend.Dockerfile
+    build: ./frontend
     restart: unless-stopped
     ports:
       - 127.0.0.1:${APP_PORT:-3000}:80
