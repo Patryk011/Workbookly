@@ -20,11 +20,11 @@ comes with a sample book. The interface is in Polish.
 
 This is the main repository. It joins the two parts of the app, added as Git submodules, and runs them with Docker.
 
-| Path                                                              | What it is                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [`frontend`](https://github.com/Patryk011/WorkbooklyPdf-Frontend) | The web app: React, TypeScript, Vite, pdf.js                       |
-| [`backend`](https://github.com/Patryk011/WorkbooklyPdf-Backend)   | The API: Java, Spring Boot, PostgreSQL                             |
-| `docker-compose.yml`, `docker`                                    | The whole app in containers, with nginx and daily database backups |
+| Path                                                              | What it is                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------- |
+| [`frontend`](https://github.com/Patryk011/WorkbooklyPdf-Frontend) | The web app: React, TypeScript, Vite, pdf.js             |
+| [`backend`](https://github.com/Patryk011/WorkbooklyPdf-Backend)   | The API: Java, Spring Boot, PostgreSQL                   |
+| `docker-compose.yml`, `backup.sh`                                 | The whole app in containers, with daily database backups |
 
 Each part has its own README with the details. The [frontend one](https://github.com/Patryk011/WorkbooklyPdf-Frontend#readme)
 also lists the features and explains what a book consists of.

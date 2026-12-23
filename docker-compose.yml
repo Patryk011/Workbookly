@@ -75,15 +75,13 @@ services:
     restart: unless-stopped
     ports:
       - 127.0.0.1:${APP_PORT:-3000}:80
-    volumes:
-      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       backend:
         condition: service_healthy
 
 configs:
   backup:
-    file: ./docker/backup.sh
+    file: ./backup.sh
 
 volumes:
   books:
