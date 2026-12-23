@@ -9,8 +9,8 @@ I learn English from workbooks in PDF and did not want to print every page just 
 myself, and private use is still its main purpose: my own books and answers stay on my computer and are not part of this
 repository.
 
-The demo is open to everyone as a showcase of my work. It needs no account, runs entirely in your browser and comes with
-a sample book. The interface is in Polish.
+The demo is open to everyone, to show what the app looks like. It needs no account, runs entirely in your browser and
+comes with a sample book. The interface is in Polish.
 
 **[Try the live demo](https://patryk011.github.io/WorkbooklyPdf-Frontend/)**
 
